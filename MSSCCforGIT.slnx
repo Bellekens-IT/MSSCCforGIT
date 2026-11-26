@@ -2,7 +2,7 @@
   <Project Path="MSSCCforGIT.csproj" />
   <Project Path="MSSCCforGIT.IntegrationTests\MSSCCforGIT.IntegrationTests.csproj" />
   <Project Path="MSSCCforGIT.Setup\MSSCCforGIT.Setup.wixproj">
-    <Platform Project="x64" />
+    <Platform Project="AnyCPU" />
     <Build />
   </Project>
 </Solution>

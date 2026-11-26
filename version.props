@@ -1,0 +1,11 @@
+<Project>
+  <!--
+	Single source of truth for the MSSCCforGIT product/installer version.
+	Update ProductVersion here to release a new version - it is picked up automatically
+	by MSSCCforGIT.csproj (assembly/file version) and MSSCCforGIT.Setup.wixproj (MSI
+	product version, upgrade detection, and output filename).
+  -->
+  <PropertyGroup>
+	<ProductVersion>1.0.3.0</ProductVersion>
+  </PropertyGroup>
+</Project>

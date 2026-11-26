@@ -1,17 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <Import Project="..\version.props" />
   <PropertyGroup>
-    <ProjectGuid>{44d4f1be-4807-9ee8-3460-2289d2b1818c}</ProjectGuid>
-    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
-    <OutputType>Package</OutputType>
-    <RootNamespace>MSSCCforGIT.Setup</RootNamespace>
-    <OutputName>MSSCCforGIT_Setup_$(Platform)</OutputName>
-    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' AND '$(MSBuildExtensionsPath32)' != '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
-    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
-    <SuppressIces>ICE45;ICE91</SuppressIces>
-    <WixVariables>WixUILicenseRtf=license.rtf</WixVariables>
-    <IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
+	<ProjectGuid>{44d4f1be-4807-9ee8-3460-2289d2b1818c}</ProjectGuid>
+	<Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+	<Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+	<OutputType>Package</OutputType>
+	<RootNamespace>MSSCCforGIT.Setup</RootNamespace>
+	<OutputName>MSSCCforGIT_Setup_$(ProductVersion)_$(Platform)</OutputName>
+	<DefineConstants>ProductVersion=$(ProductVersion)</DefineConstants>
+	<WixTargetsPath Condition=" '$(WixTargetsPath)' == '' AND '$(MSBuildExtensionsPath32)' != '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+	<WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+	<SuppressIces>ICE45;ICE91</SuppressIces>
+	<WixVariables>WixUILicenseRtf=license.rtf</WixVariables>
+	<IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
+	<!-- This project only ever truly builds as x86 or x64 (see note below). When invoked with
+		 Platform=AnyCPU (or any other unsupported platform), the Build/Rebuild/Clean overrides
+		 further below take over and recursively build both real platforms instead. -->
+	<_IsUnsupportedPlatform Condition=" '$(Platform)' != 'x86' AND '$(Platform)' != 'x64' ">true</_IsUnsupportedPlatform>
   </PropertyGroup>
   <!--
 	This installer only ever builds for x86 or x64 (never AnyCPU): MSSCCforGIT.dll is a native,
@@ -21,54 +27,74 @@
 	MSSCCforGIT.dll itself is produced per-RID).
   -->
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
-    <OutputPath>bin\Debug\</OutputPath>
-    <DebugSymbols>True</DebugSymbols>
-    <DebugType>Full</DebugType>
-    <Optimize>False</Optimize>
+	<OutputPath>bin\Debug\</OutputPath>
+	<DebugSymbols>True</DebugSymbols>
+	<DebugType>Full</DebugType>
+	<Optimize>False</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
-    <OutputPath>bin\x64\Debug\</OutputPath>
-    <DebugSymbols>True</DebugSymbols>
-    <DebugType>Full</DebugType>
-    <Optimize>False</Optimize>
+	<OutputPath>bin\x64\Debug\</OutputPath>
+	<DebugSymbols>True</DebugSymbols>
+	<DebugType>Full</DebugType>
+	<Optimize>False</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <OutputPath>bin\Release\</OutputPath>
-    <DebugSymbols>False</DebugSymbols>
-    <DebugType>None</DebugType>
-    <Optimize>True</Optimize>
+	<OutputPath>bin\Release\</OutputPath>
+	<DebugSymbols>False</DebugSymbols>
+	<DebugType>None</DebugType>
+	<Optimize>True</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-    <OutputPath>bin\x64\Release\</OutputPath>
-    <DebugSymbols>False</DebugSymbols>
-    <DebugType>None</DebugType>
-    <Optimize>True</Optimize>
+	<OutputPath>bin\x64\Release\</OutputPath>
+	<DebugSymbols>False</DebugSymbols>
+	<DebugType>None</DebugType>
+	<Optimize>True</Optimize>
   </PropertyGroup>
   <ItemGroup>
-    <WixExtension Include="WixUIExtension.dll">
-      <HintPath>WixUIExtension.dll</HintPath>
-      <Name>WixUIExtension.dll</Name>
-    </WixExtension>
+	<WixExtension Include="WixUIExtension.dll">
+	  <HintPath>WixUIExtension.dll</HintPath>
+	  <Name>WixUIExtension.dll</Name>
+	</WixExtension>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Files.wxs" />
-    <Compile Include="Setup.wxs" />
+	<Compile Include="Files.wxs" />
+	<Compile Include="Setup.wxs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="license.rtf" />
+	<None Include="license.rtf" />
   </ItemGroup>
-  <Import Project="$(WixTargetsPath)" />
+  <!--
+	Covers the "Any CPU"/unsupported-platform case described above: build both the x86 and x64
+	installers by re-invoking this same project for each real platform. These must be declared
+	BEFORE the conditioned WiX targets import below: when that import does happen (supported
+	platform), its own Build/Rebuild/Clean target definitions come later in project evaluation
+	order and therefore take over from these (last-one-wins for same-named targets); when the
+	import is skipped (unsupported platform), these remain the only definitions and run instead.
+  -->
+  <ItemGroup Condition="'$(_IsUnsupportedPlatform)' == 'true'">
+	<_InstallerPlatform Include="x86;x64" />
+  </ItemGroup>
+  <Target Name="Build" Condition="'$(_IsUnsupportedPlatform)' == 'true'">
+	<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Build" Properties="Configuration=$(Configuration);Platform=%(_InstallerPlatform.Identity)" BuildInParallel="false" />
+  </Target>
+  <Target Name="Rebuild" Condition="'$(_IsUnsupportedPlatform)' == 'true'">
+	<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Rebuild" Properties="Configuration=$(Configuration);Platform=%(_InstallerPlatform.Identity)" BuildInParallel="false" />
+  </Target>
+  <Target Name="Clean" Condition="'$(_IsUnsupportedPlatform)' == 'true'">
+	<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=%(_InstallerPlatform.Identity)" BuildInParallel="false" />
+  </Target>
+  <Import Project="$(WixTargetsPath)" Condition="'$(_IsUnsupportedPlatform)' != 'true'" />
   <!--
 	Fails fast with a clear message instead of a confusing WiX "file not found" error if the
 	matching Release publish output (produced by MSSCCforGIT.csproj's PublishNativeAot target /
 	`dotnet publish -r win-x86|win-x64`) hasn't been built yet for the platform being packaged.
   -->
-  <Target Name="EnsureProviderPublished" BeforeTargets="BeforeBuild">
-    <PropertyGroup>
-      <_ProviderRid Condition="'$(Platform)' == 'x64'">win-x64</_ProviderRid>
-      <_ProviderRid Condition="'$(Platform)' != 'x64'">win-x86</_ProviderRid>
-      <_ProviderDllPath>$(MSBuildThisFileDirectory)..\bin\Release\net10.0-windows\$(_ProviderRid)\publish\MSSCCforGIT.dll</_ProviderDllPath>
-    </PropertyGroup>
-    <Error Condition="!Exists('$(_ProviderDllPath)')" Text="Could not find '$(_ProviderDllPath)'. Build MSSCCforGIT.csproj in Release mode first (it auto-publishes both win-x86 and win-x64 outputs)." />
+  <Target Name="EnsureProviderPublished" BeforeTargets="BeforeBuild" Condition="'$(_IsUnsupportedPlatform)' != 'true'">
+	<PropertyGroup>
+	  <_ProviderRid Condition="'$(Platform)' == 'x64'">win-x64</_ProviderRid>
+	  <_ProviderRid Condition="'$(Platform)' != 'x64'">win-x86</_ProviderRid>
+	  <_ProviderDllPath>$(MSBuildThisFileDirectory)..\bin\Release\net10.0-windows\$(_ProviderRid)\publish\MSSCCforGIT.dll</_ProviderDllPath>
+	</PropertyGroup>
+	<Error Condition="!Exists('$(_ProviderDllPath)')" Text="Could not find '$(_ProviderDllPath)'. Build MSSCCforGIT.csproj in Release mode first (it auto-publishes both win-x86 and win-x64 outputs)." />
   </Target>
 </Project>

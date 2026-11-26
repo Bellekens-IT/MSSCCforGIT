@@ -1,9 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="version.props" />
 	<PropertyGroup>
 		<TargetFramework>net10.0-windows</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<Version>$(ProductVersion)</Version>
 		<!-- Compiles directly to native machine code without requiring a .NET runtime installation.
 			 Scoped to actual publish only (not regular/design-time builds) - setting PublishAot and
 			 RuntimeIdentifier unconditionally at the project level makes every build, including the
