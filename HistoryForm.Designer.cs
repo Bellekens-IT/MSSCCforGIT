@@ -32,6 +32,7 @@ partial class HistoryForm
     private void InitializeComponent()
     {
         headerLabel = new Label();
+        pathLabel = new Label();
         historyListView = new ListView();
         commitColumnHeader = new ColumnHeader();
         dateColumnHeader = new ColumnHeader();
@@ -52,10 +53,26 @@ partial class HistoryForm
         headerLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         headerLabel.Location = new Point(0, 0);
         headerLabel.Name = "headerLabel";
-        headerLabel.Padding = new Padding(10, 10, 10, 6);
-        headerLabel.Size = new Size(735, 34);
+        headerLabel.Padding = new Padding(10, 0, 10, 0);
+        headerLabel.Size = new Size(735, 32);
         headerLabel.TabIndex = 0;
         headerLabel.Text = "testPackage14.xml";
+        headerLabel.TextAlign = ContentAlignment.MiddleLeft;
+        // 
+        // pathLabel
+        // 
+        pathLabel.AutoEllipsis = true;
+        pathLabel.BackColor = SystemColors.Control;
+        pathLabel.Dock = DockStyle.Top;
+        pathLabel.Font = new Font("Segoe UI", 9F);
+        pathLabel.ForeColor = SystemColors.WindowText;
+        pathLabel.Location = new Point(0, 32);
+        pathLabel.Name = "pathLabel";
+        pathLabel.Padding = new Padding(10, 0, 10, 8);
+        pathLabel.Size = new Size(735, 24);
+        pathLabel.TabIndex = 3;
+        pathLabel.Text = "C:\\path\\to\\testPackage14.xml";
+        pathLabel.TextAlign = ContentAlignment.TopLeft;
         // 
         // historyListView
         // 
@@ -63,9 +80,9 @@ partial class HistoryForm
         historyListView.Dock = DockStyle.Fill;
         historyListView.FullRowSelect = true;
         historyListView.GridLines = true;
-        historyListView.Location = new Point(0, 34);
+        historyListView.Location = new Point(0, 56);
         historyListView.Name = "historyListView";
-        historyListView.Size = new Size(735, 398);
+        historyListView.Size = new Size(735, 376);
         historyListView.TabIndex = 1;
         historyListView.UseCompatibleStateImageBehavior = false;
         historyListView.View = View.Details;
@@ -78,7 +95,7 @@ partial class HistoryForm
         // dateColumnHeader
         // 
         dateColumnHeader.Text = "Date";
-        dateColumnHeader.Width = 90;
+        dateColumnHeader.Width = 140;
         // 
         // authorColumnHeader
         // 
@@ -88,7 +105,7 @@ partial class HistoryForm
         // messageColumnHeader
         // 
         messageColumnHeader.Text = "Message";
-        messageColumnHeader.Width = 420;
+        messageColumnHeader.Width = 370;
         // 
         // buttonPanel
         // 
@@ -141,8 +158,9 @@ partial class HistoryForm
         CancelButton = closeButton;
         ClientSize = new Size(735, 480);
         Controls.Add(historyListView);
-        Controls.Add(headerLabel);
         Controls.Add(buttonPanel);
+        Controls.Add(pathLabel);
+        Controls.Add(headerLabel);
         Font = new Font("Segoe UI", 9F);
         MinimumSize = new Size(480, 300);
         Name = "HistoryForm";
@@ -158,6 +176,7 @@ partial class HistoryForm
     #endregion
 
     private Label headerLabel;
+    private Label pathLabel;
     private ListView historyListView;
     private ColumnHeader commitColumnHeader;
     private ColumnHeader dateColumnHeader;

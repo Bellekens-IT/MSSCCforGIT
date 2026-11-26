@@ -35,7 +35,7 @@ public static partial class MsscciExports
                 string relativePath = GetRelativePath(repo, filePath);
 
                 List<HistoryEntry> entries = GetFileHistoryViaGitCli(repo.Info.WorkingDirectory, relativePath);
-                HistoryForm.ShowHistory(hWnd, filePath, relativePath, entries);
+                HistoryForm.ShowHistory(hWnd, "File History", filePath, relativePath, entries);
             }
 
             return SCC_OK;
@@ -63,7 +63,7 @@ public static partial class MsscciExports
             FileName = ResolveGitExecutablePath(),
             ArgumentList =
             {
-                "log", "--follow", "--date=short",
+                "log", "--follow", "--date=format:%Y-%m-%d %H:%M:%S",
                 $"--pretty=format:%h{GitLogFieldSeparator}%ad{GitLogFieldSeparator}%an{GitLogFieldSeparator}%s",
                 "--", relativePath,
             },
@@ -106,9 +106,9 @@ public static partial class MsscciExports
     }
 
     /// <summary>
-    /// Shows provider-specific file properties: the file's Git-relative path, current status, and
-    /// last commit details (hash/author/date/message), via the same git-CLI approach used for
-    /// commit/push/history to sidestep LibGit2Sharp interop issues under NativeAOT.
+    /// Shows provider-specific file properties. There's no dedicated properties UI for us to
+    /// populate, so (same as SccHistory) we just show the file's revision history dialog, which
+    /// now also surfaces the file's full path.
     /// </summary>
     /// <remarks>
     /// Although the MSSCCI header declares SccProperties as returning void, EA's dispatch layer
@@ -131,18 +131,15 @@ public static partial class MsscciExports
             LogDiagnostic("SccProperties", new Exception($"filePath='{filePath}' repoPath='{repoPath}'"));
             if (repoPath == null)
             {
-                PropertiesForm.ShowProperties(hWnd, filePath, filePath, "(not in a Git repository)", "Not controlled", null);
+                HistoryForm.ShowHistory(hWnd, "File Properties", filePath, filePath, new List<HistoryEntry>());
                 return SCC_OK;
             }
 
             using var repo = OpenRepositoryEnsuringSafeDirectory(repoPath);
             string relativePath = GetRelativePath(repo, filePath);
-            FileStatus fileStatus = repo.RetrieveStatus(relativePath);
 
-            List<HistoryEntry> lastCommitEntries = GetFileHistoryViaGitCli(repo.Info.WorkingDirectory, relativePath);
-            HistoryEntry? lastCommit = lastCommitEntries.Count > 0 ? lastCommitEntries[0] : null;
-
-            PropertiesForm.ShowProperties(hWnd, filePath, relativePath, repoPath, fileStatus.ToString(), lastCommit);
+            List<HistoryEntry> entries = GetFileHistoryViaGitCli(repo.Info.WorkingDirectory, relativePath);
+            HistoryForm.ShowHistory(hWnd, "File Properties", filePath, relativePath, entries);
 
             return SCC_OK;
         }
